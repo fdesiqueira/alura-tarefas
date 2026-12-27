@@ -2,7 +2,7 @@
 
 ## 1. Objetivo
 
-Implementar a lógica de negócio por trás de `GET /api/tasks`, que hoje é um endpoint "esqueleto" (retorna `{}` sempre, sem consultar o banco — ver [route.ts](../src/app/api/tasks/route.ts)). O endpoint deve devolver as tasks que pertencem ao usuário autenticado, com suporte opcional a filtro por `status`.
+Implementar a lógica de negócio por trás de `GET /api/tasks`, que hoje é um endpoint "esqueleto" (retorna `{}` sempre, sem consultar o banco — ver [route.ts](../../src/app/api/tasks/route.ts)). O endpoint deve devolver as tasks que pertencem ao usuário autenticado, com suporte opcional a filtro por `status`.
 
 ## 2. Contrato da API
 
@@ -54,7 +54,7 @@ Conforme PRD seção 4 e 6 — `app/` é só casca, `backend/` decide.
 
 ## 4. Compatibilidade com o front-end existente
 
-`DashboardView.tsx` já espera `data.tasks` (ver [DashboardView.tsx:37](../src/frontend/components/DashboardView.tsx#L37)) e já tipa `Task` com `id`, `title`, `status`. Nenhuma mudança é necessária no front para o caso sem filtro — o `count` é um campo novo que o front atual simplesmente ignora.
+`DashboardView.tsx` já espera `data.tasks` (ver [DashboardView.tsx](../../src/frontend/containers/DashboardView.tsx)) e já tipa `Task` com `id`, `title`, `status`. Nenhuma mudança é necessária no front para o caso sem filtro — o `count` é um campo novo que o front atual simplesmente ignora.
 
 Filtro por status via UI (ex.: abas ou dropdown no dashboard) **não está no escopo deste plano** — é um next step natural, mas não foi pedido agora. Deixar registrado aqui para não implementar "de brinde".
 

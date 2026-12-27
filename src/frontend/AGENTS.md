@@ -17,7 +17,7 @@ src/frontend/
 - Ficam aqui componentes que têm `useState`/`useEffect`, chamam `services/`, ou orquestram outros componentes.
 - Podem importar de `components/`, `services/` e `lib/`.
 - São o único lugar que decide *o que* fazer com os dados (ex: `DashboardView` decide quando recarregar a lista de tasks).
-- Ex.: `DashboardView`, `LoginForm`, `AddTaskModal`, `DeleteTaskModal` — os dois modais fazem chamada à API para criar/remover, então são containers, não componentes puros.
+- Ex.: `DashboardView`, `LoginForm`, `AddTaskModal`, `EditTaskModal`, `DeleteTaskModal` — os modais fazem chamada à API para criar/editar/remover, então são containers, não componentes puros.
 
 ### components/ (dumb/presentational components)
 
@@ -30,13 +30,20 @@ Antes de criar um componente novo, pergunte: "ele faz uma chamada de rede ou dec
 ### services/
 
 - Toda chamada `fetch` ao backend deve passar por aqui — nunca chame `fetch` diretamente de dentro de um container ou componente.
-- Um arquivo por domínio (`tasks.service.ts`, `auth.service.ts`), cada função representando uma operação (`listTasks`, `createTask`, `updateTaskStatus`, `deleteTask`, `login`, `logout`).
+- Um arquivo por domínio (`tasks.service.ts`, `auth.service.ts`), cada função representando uma operação (`listTasks`, `createTask`, `updateTaskStatus`, `updateTaskTitle`, `deleteTask`, `login`, `logout`).
 - `http.ts` é o cliente HTTP compartilhado: monta headers (`Authorization`, `Content-Type`), serializa/deserializa JSON, trata respostas `204 No Content` e lança `ApiError` com a mensagem vinda da API em caso de erro. Containers capturam esse erro e decidem a mensagem exibida ao usuário.
 - Tipos de domínio (ex: `Task`, `TaskStatus`) são exportados a partir do service correspondente e importados por containers/components — não duplique o shape em vários arquivos.
 
 ### lib/
 
 - Utilitários sem estado de UI e sem chamada de rede (ex: `session.ts` lê/grava `localStorage`).
+
+## Testes (TDD)
+
+- Escreva o teste antes da implementação e veja-o falhar pelo motivo certo.
+- O teste fica ao lado do arquivo testado (`EditTaskModal.test.tsx`), com Vitest + Testing Library.
+- Teste o comportamento visível (textos, papéis, rótulos), não o estado interno do componente.
+- Mocke `services/` com `vi.mock` e chame `cleanup()` no `afterEach`.
 
 ## Convenções de UI
 
