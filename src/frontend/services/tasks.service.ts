@@ -20,6 +20,10 @@ export function updateTaskStatus(token: string, id: string, status: TaskStatus) 
   return http.patch<Task>(`/api/tasks/${id}`, { status }, { token });
 }
 
+export function updateTaskTitle(token: string, id: string, title: string) {
+  return http.patch<Task>(`/api/tasks/${id}/title`, { title }, { token });
+}
+
 export function deleteTask(token: string, id: string) {
   return http.delete<void>(`/api/tasks/${id}`, { token });
 }

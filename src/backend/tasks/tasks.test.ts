@@ -5,6 +5,7 @@ import {
   createTask,
   deleteTask,
   updateTaskStatus,
+  updateTaskTitle,
   InvalidStatusError,
   InvalidTitleError,
   TaskNotFoundError,
@@ -17,6 +18,7 @@ vi.mock("@backend/data/tasks", () => ({
   createTask: vi.fn(),
   deleteTaskByIdAndUser: vi.fn(),
   updateTaskStatusByIdAndUser: vi.fn(),
+  updateTaskTitleByIdAndUser: vi.fn(),
 }));
 
 const now = new Date();
@@ -194,6 +196,95 @@ describe("updateTaskStatus", () => {
 
     await expect(
       updateTaskStatus("user-1", "task-1", TaskStatus.DONE),
+    ).rejects.toThrow(TaskNotFoundError);
+  });
+});
+
+describe("updateTaskTitle", () => {
+  beforeEach(() => {
+    vi.mocked(tasksData.updateTaskTitleByIdAndUser).mockReset();
+  });
+
+  it("updates the title and returns the task as a DTO", async () => {
+    const updated = { ...rawTask, title: "Comprar pão" };
+    vi.mocked(tasksData.updateTaskTitleByIdAndUser).mockResolvedValue(updated);
+
+    const result = await updateTaskTitle("user-1", "task-1", "Comprar pão");
+
+    expect(result).toEqual({ ...taskDto, title: "Comprar pão" });
+    expect(tasksData.updateTaskTitleByIdAndUser).toHaveBeenCalledWith(
+      "user-1",
+      "task-1",
+      "Comprar pão",
+    );
+  });
+
+  it("trims whitespace from the title before updating", async () => {
+    vi.mocked(tasksData.updateTaskTitleByIdAndUser).mockResolvedValue(rawTask);
+
+    await updateTaskTitle("user-1", "task-1", "  Comprar leite  ");
+
+    expect(tasksData.updateTaskTitleByIdAndUser).toHaveBeenCalledWith(
+      "user-1",
+      "task-1",
+      "Comprar leite",
+    );
+  });
+
+  it("accepts a title exactly at the max length", async () => {
+    const exact = "a".repeat(MAX_TITLE_LENGTH);
+    vi.mocked(tasksData.updateTaskTitleByIdAndUser).mockResolvedValue({
+      ...rawTask,
+      title: exact,
+    });
+
+    await updateTaskTitle("user-1", "task-1", exact);
+
+    expect(tasksData.updateTaskTitleByIdAndUser).toHaveBeenCalledWith(
+      "user-1",
+      "task-1",
+      exact,
+    );
+  });
+
+  it("does not count surrounding whitespace towards the max length", async () => {
+    const exact = "a".repeat(MAX_TITLE_LENGTH);
+    vi.mocked(tasksData.updateTaskTitleByIdAndUser).mockResolvedValue({
+      ...rawTask,
+      title: exact,
+    });
+
+    await updateTaskTitle("user-1", "task-1", `  ${exact}  `);
+
+    expect(tasksData.updateTaskTitleByIdAndUser).toHaveBeenCalledWith(
+      "user-1",
+      "task-1",
+      exact,
+    );
+  });
+
+  it.each([
+    ["empty", "", "Título é obrigatório"],
+    ["only whitespace", "   ", "Título é obrigatório"],
+    ["missing", undefined, "Título é obrigatório"],
+    ["not a string", 123, "Título é obrigatório"],
+    ["too long", "a".repeat(MAX_TITLE_LENGTH + 1), "Título muito longo"],
+  ])(
+    "throws InvalidTitleError when the title is %s",
+    async (_case, title, message) => {
+      const promise = updateTaskTitle("user-1", "task-1", title);
+
+      await expect(promise).rejects.toThrow(InvalidTitleError);
+      await expect(promise).rejects.toThrow(message);
+      expect(tasksData.updateTaskTitleByIdAndUser).not.toHaveBeenCalled();
+    },
+  );
+
+  it("throws TaskNotFoundError when the task does not exist or belongs to another user", async () => {
+    vi.mocked(tasksData.updateTaskTitleByIdAndUser).mockResolvedValue(null);
+
+    await expect(
+      updateTaskTitle("user-1", "task-1", "Comprar pão"),
     ).rejects.toThrow(TaskNotFoundError);
   });
 });

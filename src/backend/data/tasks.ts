@@ -38,3 +38,18 @@ export async function updateTaskStatusByIdAndUser(
 
   return prisma.task.findUnique({ where: { id: taskId } });
 }
+
+export async function updateTaskTitleByIdAndUser(
+  userId: string,
+  taskId: string,
+  title: string,
+) {
+  const result = await prisma.task.updateMany({
+    where: { id: taskId, userId },
+    data: { title },
+  });
+
+  if (result.count === 0) return null;
+
+  return prisma.task.findUnique({ where: { id: taskId } });
+}

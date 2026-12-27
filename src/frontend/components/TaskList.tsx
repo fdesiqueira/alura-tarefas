@@ -6,6 +6,7 @@ type TaskListProps = {
   updatingTaskId: string | null;
   onStatusChange: (taskId: string, status: TaskStatus) => void;
   onDeleteRequest: (task: Task) => void;
+  onEditRequest: (task: Task) => void;
 };
 
 export function TaskList({
@@ -13,6 +14,7 @@ export function TaskList({
   updatingTaskId,
   onStatusChange,
   onDeleteRequest,
+  onEditRequest,
 }: TaskListProps) {
   if (tasks.length === 0) {
     return <p className="py-8 text-sm text-zinc-400">Nenhuma task ainda.</p>;
@@ -30,6 +32,14 @@ export function TaskList({
               isUpdating={updatingTaskId === task.id}
               onChange={(status) => onStatusChange(task.id, status)}
             />
+            <button
+              onClick={() => onEditRequest(task)}
+              disabled={updatingTaskId === task.id}
+              aria-label={`Editar task ${task.title}`}
+              className="text-xs font-medium text-zinc-500 transition-opacity hover:opacity-70 disabled:opacity-40"
+            >
+              Editar
+            </button>
             <button
               onClick={() => onDeleteRequest(task)}
               disabled={updatingTaskId === task.id}

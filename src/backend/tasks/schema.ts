@@ -7,12 +7,14 @@ export const listTasksSchema = z.object({
   status: z.nativeEnum(TaskStatus).optional(),
 });
 
+const titleSchema = z.string().trim().min(1).max(MAX_TITLE_LENGTH);
+
 export const createTaskSchema = z.object({
-  title: z
-    .string()
-    .trim()
-    .min(1)
-    .max(MAX_TITLE_LENGTH),
+  title: titleSchema,
+});
+
+export const updateTaskTitleSchema = z.object({
+  title: titleSchema,
 });
 
 export const updateTaskStatusSchema = z.object({

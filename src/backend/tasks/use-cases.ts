@@ -3,6 +3,7 @@ import {
   listTasksSchema,
   createTaskSchema,
   updateTaskStatusSchema,
+  updateTaskTitleSchema,
 } from "./schema";
 import { toTaskDTO } from "./dto";
 
@@ -59,6 +60,33 @@ export async function updateTaskStatus(
     userId,
     taskId,
     parsed.data.status,
+  );
+
+  if (!task) {
+    throw new TaskNotFoundError("Task não encontrada");
+  }
+
+  return toTaskDTO(task);
+}
+
+export async function updateTaskTitle(
+  userId: string,
+  taskId: string,
+  title: unknown,
+) {
+  const parsed = updateTaskTitleSchema.safeParse({ title });
+
+  if (!parsed.success) {
+    const isTooLong = typeof title === "string" && title.trim() !== "";
+    throw new InvalidTitleError(
+      isTooLong ? "Título muito longo" : "Título é obrigatório",
+    );
+  }
+
+  const task = await tasksData.updateTaskTitleByIdAndUser(
+    userId,
+    taskId,
+    parsed.data.title,
   );
 
   if (!task) {

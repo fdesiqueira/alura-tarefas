@@ -13,6 +13,7 @@ import { logout } from "@frontend/services/auth.service";
 import { TaskList } from "@frontend/components/TaskList";
 import { AddTaskModal } from "@frontend/containers/AddTaskModal";
 import { DeleteTaskModal } from "@frontend/containers/DeleteTaskModal";
+import { EditTaskModal } from "@frontend/containers/EditTaskModal";
 
 export function DashboardView() {
   const router = useRouter();
@@ -21,6 +22,7 @@ export function DashboardView() {
   const [tasks, setTasks] = useState<Task[] | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [taskToDelete, setTaskToDelete] = useState<Task | null>(null);
+  const [taskToEdit, setTaskToEdit] = useState<Task | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [updatingTaskId, setUpdatingTaskId] = useState<string | null>(null);
 
@@ -62,6 +64,11 @@ export function DashboardView() {
   function handleTaskDeleted() {
     if (token) loadTasks(token);
     setTaskToDelete(null);
+  }
+
+  function handleTaskUpdated() {
+    if (token) loadTasks(token);
+    setTaskToEdit(null);
   }
 
   async function handleStatusChange(taskId: string, status: TaskStatus) {
@@ -122,6 +129,7 @@ export function DashboardView() {
           updatingTaskId={updatingTaskId}
           onStatusChange={handleStatusChange}
           onDeleteRequest={setTaskToDelete}
+          onEditRequest={setTaskToEdit}
         />
       )}
 
@@ -130,6 +138,15 @@ export function DashboardView() {
           token={token}
           onClose={() => setIsModalOpen(false)}
           onCreated={handleTaskCreated}
+        />
+      )}
+
+      {taskToEdit && token && (
+        <EditTaskModal
+          token={token}
+          task={taskToEdit}
+          onClose={() => setTaskToEdit(null)}
+          onUpdated={handleTaskUpdated}
         />
       )}
 
