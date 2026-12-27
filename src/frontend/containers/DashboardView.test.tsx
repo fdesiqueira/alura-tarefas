@@ -79,6 +79,97 @@ describe("DashboardView", () => {
     ).toBeInTheDocument();
   });
 
+  describe("when the initial load fails", () => {
+    const message = "Não foi possível atualizar a lista de tasks.";
+
+    async function renderWithLoadError() {
+      vi.mocked(tasksService.listTasks).mockRejectedValueOnce(new Error("falhou"));
+      render(<DashboardView />);
+      await screen.findByText(message);
+    }
+
+    function expectErrorState() {
+      expect(screen.getByText(message)).toBeInTheDocument();
+      expect(screen.getByRole("button", { name: "Tentar novamente" })).toBeEnabled();
+      expect(screen.queryByText("Carregando...")).not.toBeInTheDocument();
+      expect(screen.queryByText("Nenhuma task ainda.")).not.toBeInTheDocument();
+    }
+
+    function expectNoErrorState() {
+      expect(screen.queryByText(message)).not.toBeInTheDocument();
+      expect(
+        screen.queryByRole("button", { name: "Tentar novamente" }),
+      ).not.toBeInTheDocument();
+    }
+
+    it("offers to try again instead of loading forever", async () => {
+      await renderWithLoadError();
+
+      expectErrorState();
+    });
+
+    it("shows the loading state while trying again", async () => {
+      await renderWithLoadError();
+      vi.mocked(tasksService.listTasks).mockReturnValue(new Promise(() => {}));
+
+      click("Tentar novamente");
+
+      expect(screen.getByText("Carregando...")).toBeInTheDocument();
+      expectNoErrorState();
+      expect(tasksService.listTasks).toHaveBeenCalledTimes(2);
+      expect(tasksService.listTasks).toHaveBeenLastCalledWith("token");
+    });
+
+    it("shows the list when trying again succeeds", async () => {
+      await renderWithLoadError();
+      vi.mocked(tasksService.listTasks).mockResolvedValue({ tasks: [task] });
+
+      click("Tentar novamente");
+
+      expect(await screen.findByText("Comprar leite")).toBeInTheDocument();
+      expectNoErrorState();
+      expect(screen.queryByText("Carregando...")).not.toBeInTheDocument();
+    });
+
+    it("shows the empty state when trying again returns no tasks", async () => {
+      await renderWithLoadError();
+      vi.mocked(tasksService.listTasks).mockResolvedValue({ tasks: [] });
+
+      click("Tentar novamente");
+
+      expect(await screen.findByText("Nenhuma task ainda.")).toBeInTheDocument();
+      expectNoErrorState();
+      expect(screen.queryByText("Carregando...")).not.toBeInTheDocument();
+    });
+
+    it("offers to try again once more when the new attempt fails", async () => {
+      await renderWithLoadError();
+      vi.mocked(tasksService.listTasks).mockRejectedValueOnce(new Error("falhou"));
+
+      click("Tentar novamente");
+
+      expect(await screen.findByText(message)).toBeInTheDocument();
+      expect(tasksService.listTasks).toHaveBeenCalledTimes(2);
+      expectErrorState();
+    });
+  });
+
+  it("keeps the list, without a retry button, when a reload fails", async () => {
+    await renderWithTask();
+    vi.mocked(tasksService.listTasks).mockRejectedValueOnce(new Error("falhou"));
+
+    click("Editar task Comprar leite");
+    click("Salvar");
+
+    expect(
+      await screen.findByText("Não foi possível atualizar a lista de tasks."),
+    ).toBeInTheDocument();
+    expect(screen.getByText("Comprar leite")).toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "Tentar novamente" }),
+    ).not.toBeInTheDocument();
+  });
+
   it("reloads the list after creating a task", async () => {
     await renderWithTask();
     vi.mocked(tasksService.listTasks).mockResolvedValue({

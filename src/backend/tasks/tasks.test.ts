@@ -128,6 +128,39 @@ describe("createTask", () => {
 
     expect(tasksData.createTask).toHaveBeenCalledWith("user-1", exact);
   });
+
+  it("does not count surrounding whitespace towards the max length", async () => {
+    const exact = "a".repeat(MAX_TITLE_LENGTH);
+    vi.mocked(tasksData.createTask).mockResolvedValue({
+      ...rawTask,
+      title: exact,
+    });
+
+    await createTask("user-1", `  ${exact}  `);
+
+    expect(tasksData.createTask).toHaveBeenCalledWith("user-1", exact);
+  });
+
+  it.each([
+    ["a number", 123, "Título é obrigatório"],
+    ["an object", { text: "Comprar leite" }, "Título é obrigatório"],
+    ["an array", ["Comprar leite"], "Título é obrigatório"],
+    ["null", null, "Título é obrigatório"],
+    ["missing", undefined, "Título é obrigatório"],
+    ["empty", "", "Título é obrigatório"],
+    ["only whitespace", "   ", "Título é obrigatório"],
+    ["too long", "a".repeat(MAX_TITLE_LENGTH + 1), "Título muito longo"],
+  ])(
+    "explains the InvalidTitleError when the title is %s",
+    async (_case, title, message) => {
+      // O corpo da requisição pode trazer qualquer tipo no lugar do título.
+      const promise = createTask("user-1", title);
+
+      await expect(promise).rejects.toThrow(InvalidTitleError);
+      await expect(promise).rejects.toThrow(message);
+      expect(tasksData.createTask).not.toHaveBeenCalled();
+    },
+  );
 });
 
 describe("deleteTask", () => {

@@ -32,3 +32,32 @@ test("logs in, then creates, edits, updates and removes a task", async ({ page }
   await page.getByRole("button", { name: "Remover", exact: true }).click();
   await expect(page.getByText("Nenhuma task ainda.")).toBeVisible();
 });
+
+test("tries again after the initial task load fails", async ({ page, request }) => {
+  const email = `e2e-retry-${Date.now()}@exemplo.com`;
+  const login = await request.post("/api/auth/login", { data: { email } });
+  const { token } = await login.json();
+  await request.post("/api/tasks", {
+    headers: { Authorization: `Bearer ${token}` },
+    data: { title: "Comprar leite" },
+  });
+
+  // Só a primeira listagem falha; as demais chegam ao servidor.
+  let hasFailed = false;
+  await page.route("**/api/tasks", async (route) => {
+    if (hasFailed || route.request().method() !== "GET") return route.continue();
+    hasFailed = true;
+    await route.fulfill({ status: 500, json: { error: "falhou" } });
+  });
+
+  await page.goto("/login");
+  await page.getByPlaceholder("voce@exemplo.com").fill(email);
+  await page.getByRole("button", { name: "Entrar" }).click();
+  await expect(page.getByText("Não foi possível atualizar a lista de tasks.")).toBeVisible();
+  await expect(page.getByText("Carregando...")).toBeHidden();
+
+  await page.getByRole("button", { name: "Tentar novamente" }).click();
+
+  await expect(page.getByText("Comprar leite", { exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Tentar novamente" })).toBeHidden();
+});

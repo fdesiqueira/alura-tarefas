@@ -24,12 +24,13 @@ export async function listTasks(userId: string, status?: string) {
   return { tasks: dtos, count: dtos.length };
 }
 
-export async function createTask(userId: string, title: string) {
+export async function createTask(userId: string, title: unknown) {
   const parsed = createTaskSchema.safeParse({ title });
 
   if (!parsed.success) {
+    const isTooLong = typeof title === "string" && title.trim() !== "";
     throw new InvalidTitleError(
-      title?.trim() ? "Título muito longo" : "Título é obrigatório",
+      isTooLong ? "Título muito longo" : "Título é obrigatório",
     );
   }
 

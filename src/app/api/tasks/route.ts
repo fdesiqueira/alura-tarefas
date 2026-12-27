@@ -32,10 +32,10 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "Não autenticado" }, { status: 401 });
   }
 
-  const body = await request.json();
+  const body = await request.json().catch(() => ({}));
 
   try {
-    const task = await createTask(auth.sub, body.title);
+    const task = await createTask(auth.sub, body?.title);
     return NextResponse.json(task, { status: 201 });
   } catch (error) {
     if (error instanceof InvalidTitleError) {

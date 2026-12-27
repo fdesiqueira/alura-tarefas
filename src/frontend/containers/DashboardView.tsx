@@ -71,6 +71,13 @@ export function DashboardView() {
     setTaskToEdit(null);
   }
 
+  function handleRetry() {
+    if (!token) return;
+
+    setLoadError(null);
+    loadTasks(token);
+  }
+
   async function handleStatusChange(taskId: string, status: TaskStatus) {
     if (!token) return;
 
@@ -122,7 +129,16 @@ export function DashboardView() {
       {loadError && <p className="text-sm text-red-500">{loadError}</p>}
 
       {tasks === null ? (
-        <p className="py-8 text-sm text-zinc-400">Carregando...</p>
+        loadError ? (
+          <button
+            onClick={handleRetry}
+            className="self-start rounded-full border border-zinc-200 px-4 py-2 text-sm font-medium transition-colors hover:bg-zinc-50 dark:border-zinc-800 dark:hover:bg-zinc-900"
+          >
+            Tentar novamente
+          </button>
+        ) : (
+          <p className="py-8 text-sm text-zinc-400">Carregando...</p>
+        )
       ) : (
         <TaskList
           tasks={tasks}
