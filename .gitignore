@@ -12,6 +12,11 @@
 
 # testing
 /coverage
+/test-results/
+/playwright-report/
+/blob-report/
+src/backend/prisma/e2e.db
+src/backend/prisma/e2e.db-journal
 
 # next.js
 /.next/

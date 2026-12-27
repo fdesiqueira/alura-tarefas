@@ -15,7 +15,8 @@
     "prisma:migrate": "prisma migrate dev --schema=src/backend/prisma/schema.prisma",
     "prisma:studio": "prisma studio --schema=src/backend/prisma/schema.prisma",
     "test:backend": "vitest run --project backend",
-    "test:frontend": "vitest run --project frontend"
+    "test:frontend": "vitest run --project frontend",
+    "test:e2e": "playwright test"
   },
   "dependencies": {
     "@prisma/client": "^6.19.3",
@@ -27,6 +28,7 @@
     "zod": "^4.4.3"
   },
   "devDependencies": {
+    "@playwright/test": "^1.66.1",
     "@tailwindcss/postcss": "^4",
     "@testing-library/jest-dom": "^7.0.0",
     "@testing-library/react": "^16.3.2",
