@@ -18,7 +18,7 @@ export function Modal({ onClose, children }: ModalProps) {
 
   return (
     <div
-      className="fixed inset-0 flex items-center justify-center bg-black/40 px-6"
+      className="fixed inset-0 z-10 flex items-center justify-center bg-black/40 px-6"
       onClick={onClose}
     >
       <div onClick={(e) => e.stopPropagation()} className="w-full max-w-sm">
