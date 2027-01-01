@@ -21,6 +21,8 @@ Regra principal: **rotas em `src/app/` não devem conter lógica de negócio.** 
 
 Convenções específicas de `src/frontend/` (containers vs. components, camada de services, etc.) estão em [src/frontend/AGENTS.md](src/frontend/AGENTS.md).
 
+O rodapé de autoria (`@frontend/components/Footer`) é incluído uma única vez, em [src/app/(site)/layout.tsx](src/app/%28site%29/layout.tsx): crie páginas novas dentro de `src/app/(site)/` para que o tenham, e não o repita nelas. A 404 fica fora do grupo, sem rodapé.
+
 Aliases de import configurados em [tsconfig.json](tsconfig.json): `@/*`, `@frontend/*`, `@backend/*`.
 
 ## Comandos

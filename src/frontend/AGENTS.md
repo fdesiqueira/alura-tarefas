@@ -23,7 +23,7 @@ src/frontend/
 
 - Recebem tudo via props (dados + callbacks). Não usam `fetch`, não importam de `services/`, e idealmente não têm `useState` além de estado puramente visual (ex: um toggle local).
 - Podem ser reutilizados sem saber nada sobre a API ou sobre sessão/autenticação.
-- Ex.: `LandingHero`, `Modal` (wrapper genérico de overlay/esc), `TaskList`, `TaskStatusSelect`.
+- Ex.: `LandingHero`, `Modal` (wrapper genérico de overlay/esc), `TaskList`, `TaskStatusSelect`, `Footer` (o `useSyncExternalStore` dele é estado puramente visual: o ano do navegador).
 
 Antes de criar um componente novo, pergunte: "ele faz uma chamada de rede ou decide regra de negócio?" Se sim, é `containers/`. Se ele só recebe props e desenha UI, é `components/`.
 
